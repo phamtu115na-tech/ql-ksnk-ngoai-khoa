@@ -1,1 +1,8 @@
-{"framework":"nextjs","installCommand":"npm ci","buildCommand":"npm run build","regions":["sin1"]}
+{
+  "framework": "nextjs",
+  "installCommand": "env -u npm_config_cache_dir -u NPM_CONFIG_CACHE_DIR npm ci",
+  "buildCommand": "env -u npm_config_cache_dir -u NPM_CONFIG_CACHE_DIR npm run build",
+  "regions": [
+    "dub1"
+  ]
+}

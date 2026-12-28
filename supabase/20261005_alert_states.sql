@@ -1,5 +1,5 @@
 -- Persistent read state and event history for the Alerts module.
--- Run once in the Supabase SQL Editor for project qmhvdedsztmuplfmsrqz.
+-- Run once in the Supabase SQL Editor for project jcqmcobclgpzqfncslyy.
 -- The migration is additive and does not change legacy application rows.
 
 create extension if not exists pgcrypto;

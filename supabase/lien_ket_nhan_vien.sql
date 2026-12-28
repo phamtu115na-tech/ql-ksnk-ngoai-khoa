@@ -1,12 +1,12 @@
--- Run inside the CONNECT schema. The original workbook belongs to Ngoai khoa.
+-- Run inside the CONNECT schema. The original workbook belongs to Da khoa.
 create or replace function cx_key(v text) returns text language sql immutable as $$
  select lower(regexp_replace(trim(coalesce(v,'')),'[[:space:]]+',' ','g'))
 $$;
 create or replace function cx_source_unit(d jsonb) returns text language sql immutable as $$
  select case cx_key(coalesce(nullif(d->>'unitId',''),nullif(d->>'Đơn vị',''),d->>'Bệnh viện'))
- when '' then 'surgery' when 'surgery' then 'surgery' when 'ngoại khoa' then 'surgery'
- when 'bệnh viện ngoại khoa 115 nghệ an' then 'surgery' when 'general' then 'general'
- when 'đa khoa' then 'general' when 'bệnh viện đa khoa 115 nghệ an' then 'general'
+ when '' then 'general' when 'general' then 'general' when 'ngoại khoa' then 'general'
+ when 'bệnh viện ngoại khoa 115 nghệ an' then 'general' 
+ 
  when 'company' then 'company' when 'tổng công ty' then 'company'
  when 'công ty cổ phần bệnh viện 115 nghệ an' then 'company' end
 $$;

@@ -13,7 +13,7 @@ declare creator text; author_key text; src bigint; n integer;
 begin
  if sheet not in ('GIAO VIỆC','NHAC_VIEC_GHI_CHU') then raise exception 'Loại phiếu không hợp lệ';end if;
  select case when admin and staff_code is null then username else name end into strict creator
- from cx_people where id=who and active and unit='surgery' and (admin or legacy_operator);
+ from cx_people where id=who and active and unit='general' and (admin or legacy_operator);
  author_key:=case sheet when 'GIAO VIỆC' then 'Người giao việc' else 'NGƯỜI NHẮC' end;
  perform pg_advisory_xact_lock(hashtext(sheet));
  select coalesce(max(row_no),0)+1 into n from ksnk_legacy_rows where sheet_name=sheet;
@@ -34,7 +34,7 @@ language sql stable as $$
  (now() at time zone 'Asia/Ho_Chi_Minh')::date as today,
  m.unread,m.preview,
  lower(coalesce(r.data->>'NHẮC HÀNG NGÀY',r.data->>'Nhắc hàng ngày','')) in ('có','true','1','x','yes') as daily
- from cx_threads t join cx_people a on a.id=who and a.active and a.unit='surgery'
+ from cx_threads t join cx_people a on a.id=who and a.active and a.unit='general'
  left join cx_people owner on owner.id=t.owner_id
  left join ksnk_legacy_rows r on r.id=t.source_row and t.kind='reminder'
  left join cx_reads seen on seen.thread=t.id and seen.person=who
@@ -42,7 +42,7 @@ language sql stable as $$
  select count(*) as unread,(array_agg(left(coalesce(nullif(body,''),'Ảnh / tài liệu'),180) order by seq desc))[1] as preview
  from cx_messages where (t.owner_id=who or who=any(t.performers||t.observers)) and thread=t.id and seq>coalesce(seen.seq,0) and sender is distinct from who
  ) m
- where t.units=array['surgery'] and t.kind in ('task','reminder')
+ where t.units=array['general'] and t.kind in ('task','reminder')
  and (a.admin or a.legacy_operator or t.owner_id=who or who=any(t.performers||t.observers))
  ), eligible as (
  select * from alerts where unread>0 or (status<>'Hoàn thành' and
@@ -69,7 +69,7 @@ returns table(item jsonb,unread bigint) language sql stable as $$
  select to_jsonb(t)||jsonb_build_object('latest_message',case when who=t.owner_id or who=any(t.performers||t.observers) then
  (select left(coalesce(nullif(m.body,''),'Ảnh / tài liệu'),180) from cx_messages m where m.thread=t.id order by m.seq desc limit 1) end),case when who=t.owner_id or who=any(t.performers||t.observers) then
  (select count(*) from cx_messages m where m.thread=t.id and m.seq>coalesce(r.seq,0) and m.sender is distinct from who) else 0 end
- from cx_threads t join cx_people a on a.id=who and a.active and a.unit='surgery' and t.units=array['surgery']
+ from cx_threads t join cx_people a on a.id=who and a.active and a.unit='general' and t.units=array['general']
  left join cx_reads r on r.thread=t.id and r.person=who
  where cardinality(t.units)>0 and (a.unit='company' or a.unit=any(t.units))
  and (scope='all' or scope=any(t.units))
@@ -97,7 +97,7 @@ end $$;
 
 create or replace function nk_receive_work(t uuid,who uuid) returns boolean language plpgsql as $$
 begin
- perform 1 from cx_threads where id=t and kind in ('task','reminder') and units=array['surgery'] and who=any(performers) for update;
+ perform 1 from cx_threads where id=t and kind in ('task','reminder') and units=array['general'] and who=any(performers) for update;
  if not found then return false; end if;
  perform cx_append(t,who,'Đã xác nhận nhận việc.','[]'::jsonb,who,null);
  return true;

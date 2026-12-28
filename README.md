@@ -1,6 +1,9 @@
-# Quản lý KSNK – Bệnh viện Ngoại khoa 115 Nghệ An
-Mở **BAT_DAU.html** trong trình duyệt để xem hướng dẫn tiếng Việt. Mã nguồn Next.js nằm ngay tại thư mục này. GitHub lưu mã, Vercel chạy ứng dụng và Supabase lưu tài khoản, phiên đăng nhập, dữ liệu nghiệp vụ và tệp.
+# Quản lý công việc KSNK · Bệnh viện Ngoại khoa 115 Nghệ An
 
-Dùng Node.js 24. Sao chép .env.example thành .env.local, điền cấu hình của bản sao, chạy npm ci rồi npm run dev. Để kiểm tra bản phát hành, chạy npm run build và npm start.
+Bản độc lập từ bangtichkhoaksnk-jpg/CONG_VIEC_DA_KHOA tại 38b0d601d3572cba89faaeb6ca30a24c2a39a2d6 (dpl_4ySs8XLsGWdWrSiHpac9s8m1Wpds). Trang chính /ngoai-khoa. Mã nội bộ general được giữ để tương thích với các hàm SQL.
 
-supabase/CAI_DAT.sql là tập lệnh cài đặt đầy đủ cho một Supabase mới. Hướng dẫn cũ trong docs/ và legacy-apps-script/ chỉ phục vụ đối chiếu nghiệp vụ. Dùng BAT_DAU.html cho việc cài đặt và phân quyền phiên bản này.
+Chỉ dùng Supabase jcqmcobclgpzqfncslyy. Kiểm tra hiện trạng trước khi cài. Với dự án trống, chạy lần lượt supabase/CAI_DAT.sql, supabase/preview_ngoai.sql và supabase/resource_workspace.sql. Không chạy lại bộ cài trên dữ liệu đang sử dụng.
+
+Trên Vercel dùng Node.js 24. Cấu hình SUPABASE_URL theo .env.example, SUPABASE_SECRET_KEY của dự án đích và BOOTSTRAP_ADMIN_CODE ngẫu nhiên riêng tư. Không đưa khóa vào Git hoặc biến NEXT_PUBLIC. Đăng nhập admin lần đầu bằng mã khởi tạo, đổi mật khẩu, gỡ biến khởi tạo và triển khai lại.
+
+Kiểm thử bằng npm ci, npm test, npm run test:preview và npm run build.

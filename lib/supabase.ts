@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 // The production database currently used by this project.  This is only a
 // diagnostic default when no URL has been supplied; an explicitly configured
 // URL is never silently replaced by another project.
-export const DEFAULT_SUPABASE_PROJECT_REF='';
+export const DEFAULT_SUPABASE_PROJECT_REF='jcqmcobclgpzqfncslyy';
 export const DEFAULT_SUPABASE_URL=`https://${DEFAULT_SUPABASE_PROJECT_REF}.supabase.co`;
 
 function normalize(value?:string){
@@ -21,8 +21,9 @@ function configuredUrl(){
 }
 
 export function effectiveSupabaseUrl(){
- const url=configuredUrl();
- return url;
+ const url=configuredUrl()||DEFAULT_SUPABASE_URL;
+ if(url.replace(/\/$/,'')!==DEFAULT_SUPABASE_URL)throw new Error('SUPABASE_URL phải trỏ tới dự án quản lý công việc bệnh viện.');
+ return DEFAULT_SUPABASE_URL;
 }
 
 export function supabaseConfigInfo(){
@@ -54,6 +55,7 @@ function normalizedServerKeys(){
   if(parts.length===3){
    try{
     const payload=JSON.parse(Buffer.from(parts[1],'base64url').toString());
+    if(payload?.ref&&payload.ref!==DEFAULT_SUPABASE_PROJECT_REF)return false;
     if(payload?.role==='anon')return false;
    }catch{}
   }

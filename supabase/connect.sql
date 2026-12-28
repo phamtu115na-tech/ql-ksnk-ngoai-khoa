@@ -1,6 +1,6 @@
 create table if not exists cx_people (
  id uuid primary key default gen_random_uuid(), username text unique not null, name text not null,
- unit text not null check(unit in ('company','general','surgery')), admin boolean not null default false,
+ unit text not null check(unit in ('company','general')), admin boolean not null default false,
  active boolean not null default true, credential text not null, version uuid not null default gen_random_uuid()
 );
 create table if not exists cx_sessions (

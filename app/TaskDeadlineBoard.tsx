@@ -12,7 +12,7 @@ export default function TaskDeadlineBoard({rows,onEdit,onCreate,variant='tasks'}
   const groups={overdue:[],today:[],week:[],nextWeek:[],fortnight:[],later:[],noDate:[],done:[]} as Record<BoardColumn,BoardTask[]>;
   for(const row of rows)groups[taskColumn(row,today)].push(row);
   return <section className="deadline-board" aria-label={reminders?"Bảng nhắc việc theo thời hạn":"Bảng công việc theo thời hạn"}>
-    <div className="deadline-board-caption"><div><strong>BẢNG THỜI HẠN</strong><p>{rows.length} {itemLabel} theo bộ lọc hiện tại · Nhấn vào thẻ để xem và cập nhật</p></div><span>Hôm nay: {today.split('-').reverse().join('/')} · Giờ Việt Nam</span></div>
+    <div className="deadline-board-caption"><div><strong>BẢNG THỜI HẠN</strong><p>Nhấn vào thẻ {itemLabel} để xem và cập nhật</p></div><span>Hôm nay: {today.split('-').reverse().join('/')} · Giờ Việt Nam</span></div>
     <div className="deadline-board-scroll" tabIndex={0} aria-label="Cuộn ngang để xem các cột thời hạn">
       {BOARD_COLUMNS.map(column=><section className="deadline-column" key={column.id} aria-label={reminders?reminderLabels[column.id]:column.label}>
         <h3 style={{background:column.color}}><span>{reminders?reminderLabels[column.id]:column.label}</span><b>{groups[column.id].length}</b></h3>
@@ -21,11 +21,11 @@ export default function TaskDeadlineBoard({rows,onEdit,onCreate,variant='tasks'}
           {groups[column.id].map((row,index)=><div key={row.row_no??row.id??index}><button type="button" className={'deadline-card '+(column.id==='overdue'?'deadline-card-overdue':'')} onClick={()=>onEdit(row)}>
             <span className="deadline-card-title">{row.title||'Chưa có tiêu đề'}</span>
             {row.description&&<span className="deadline-description">{row.description}</span>}
-            <span className="deadline-tags"><span>{column.id==='done'?(reminders?'✓ Đã xong':'✓ Đã hoàn thành'):row.endDate?`${reminders?'Ngày nhắc':'Hạn'}: ${row.endDate.slice(0,10).split('-').reverse().join('/')}`:(reminders?'Chưa có ngày nhắc':'Không có hạn chót')}</span>{row.priority&&<span>{row.priority}</span>}</span>
+            <span className="deadline-tags"><span>{row.endDate?`${reminders?'Ngày nhắc':'Hạn'}: ${row.endDate.slice(0,10).split('-').reverse().join('/')}`:(reminders?'Chưa có ngày nhắc':'Không có hạn chót')}</span>{row.priority&&<span>{row.priority}</span>}</span>
             {row.workType&&<span className="deadline-worktype">{row.workType}</span>}
             <span className="deadline-person"><span className="deadline-avatar" aria-hidden="true">{(row.assignee||'?').trim().split(/\s+/).slice(-2).map(word=>word[0]).join('')}</span><span><b>{row.assignee||(reminders?'Chưa chọn người liên quan':'Chưa giao')}</b>{(!reminders||row.department)&&<small>{row.department||'Chưa chọn bộ phận'}</small>}</span></span>
-            <span className="deadline-card-footer">{row.status||'Chưa bắt đầu'}{row.approvalStatus&&<small>{row.approvalStatus}</small>}</span>
-          </button><WorkMessage source={row.sourceId}/></div>)}
+            <span className="deadline-card-footer">{row.status||'Chưa bắt đầu'}{row.endDate&&<time dateTime={row.endDate.slice(0,10)}>{reminders?'Nhắc':'Đến hạn'}: {row.endDate.slice(0,10).split('-').reverse().join('/')}</time>}{row.approvalStatus&&<small>{row.approvalStatus}</small>}</span>
+          </button><WorkMessage kind={reminders?"reminder":"task"} source={row.sourceId} compact/></div>)}
         </div>
       </section>)}
     </div>

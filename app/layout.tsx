@@ -1,7 +1,16 @@
-import './globals.css';
-import './report-responsive.css';
-import './task.css';
-import './login.css';
-import type { Metadata } from 'next';
-export const metadata: Metadata={title:'QL KSNK Ngoại Khoa',description:'Quản lý KSNK Ngoại Khoa'};
+import '@fontsource-variable/inter'
+import './globals.css'
+import './report-responsive.css'
+import './task.css'
+import './workspace.css'
+import './reports.css'
+import './ngoai.css'
+import './modules.css'
+import './hub.css'
+import './studio-light.css'
+import './enterprise.css'
+import type { Metadata, Viewport } from 'next'
+
+export const viewport: Viewport={width:'device-width',initialScale:1,userScalable:true,themeColor:'#1769e0'}
+export const metadata: Metadata={title:'BV 115 · Bệnh viện Ngoại khoa 115 Nghệ An',description:'Điều hành công việc và báo cáo toàn bệnh viện'}
 export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="vi"><body>{children}</body></html>}

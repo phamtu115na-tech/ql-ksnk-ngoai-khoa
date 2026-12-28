@@ -50,7 +50,7 @@ end $$;
 create or replace function cx_export_work() returns trigger language plpgsql as $$
 declare sheet text; ref text:='CX-'||new.id; payload jsonb; employee_names text; creator text; src bigint;
 begin
- if new.kind='chat' or new.source_row is not null or not ('surgery'=any(new.units)) then return null;end if;
+ if new.kind='chat' or new.source_row is not null or not ('general'=any(new.units)) then return null;end if;
  sheet:=case new.kind when 'task' then 'GIAO VIỆC' else 'NHAC_VIEC_GHI_CHU' end;
  perform pg_advisory_xact_lock(hashtext(sheet));
  select name into creator from cx_people where id=new.owner_id;

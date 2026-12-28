@@ -5,7 +5,7 @@ alter table cx_people add column if not exists work_role_reviewed boolean not nu
  add column if not exists work_edit boolean not null default true;
 
 create or replace function nk_work_scope(a cx_people,t cx_threads) returns boolean language sql stable as $$
- select a.active and a.unit='surgery' and t.units=array['surgery'] and
+ select a.active and a.unit='general' and t.units=array['general'] and
  case when t.kind='chat' then a.id=t.owner_id or a.id=any(t.performers||t.observers)
  else (a.admin or a.work_view) and (a.admin or a.legacy_operator or (not a.team_lead and (a.id=t.owner_id or a.id=any(t.performers||t.observers)))
  or (a.team_lead and nullif(trim(coalesce(nullif(a.team_department,''),a.department)),'') is not null and
@@ -68,7 +68,7 @@ language sql stable as $$
  (now() at time zone 'Asia/Ho_Chi_Minh')::date as today,
  m.unread,m.preview,
  lower(coalesce(r.data->>'NHẮC HÀNG NGÀY',r.data->>'Nhắc hàng ngày','')) in ('có','true','1','x','yes') as daily
- from cx_threads t join cx_people a on a.id=who and a.active and a.unit='surgery'
+ from cx_threads t join cx_people a on a.id=who and a.active and a.unit='general'
  left join cx_people owner on owner.id=t.owner_id
  left join ksnk_legacy_rows r on r.id=t.source_row and t.kind='reminder'
  left join cx_reads seen on seen.thread=t.id and seen.person=who
@@ -76,7 +76,7 @@ language sql stable as $$
  select count(*) as unread,(array_agg(left(coalesce(nullif(body,''),'Ảnh / tài liệu'),180) order by seq desc))[1] as preview
  from cx_messages where (t.owner_id=who or who=any(t.performers||t.observers)) and thread=t.id and seq>coalesce(seen.seq,0) and sender is distinct from who
  ) m
- where t.units=array['surgery'] and t.kind in ('task','reminder')
+ where t.units=array['general'] and t.kind in ('task','reminder')
  and nk_work_scope(a,t)
  ), eligible as (
  select * from alerts where unread>0 or (status<>'Hoàn thành' and
@@ -97,22 +97,22 @@ language sql stable as $$
 $$;
 create or replace function cx_notification(who uuid) returns jsonb language sql stable as $$
  select jsonb_build_object('id',t.id,'kind',t.kind,'title',t.title,'body',left(coalesce(nullif(m.body,''),'Ảnh / tài liệu'),180),'seq',m.seq)
- from cx_threads t join cx_people a on a.id=who and a.active and a.unit='surgery'
+ from cx_threads t join cx_people a on a.id=who and a.active and a.unit='general'
  join cx_messages m on m.thread=t.id left join cx_reads r on r.thread=t.id and r.person=who
- where nk_work_scope(a,t) and t.units=array['surgery'] and (who=t.owner_id or who=any(t.performers||t.observers))
+ where nk_work_scope(a,t) and t.units=array['general'] and (who=t.owner_id or who=any(t.performers||t.observers))
  and m.seq>coalesce(r.seq,0) and m.sender is distinct from who
  order by m.sent desc,t.id,m.seq desc limit 1
 $$;
 create or replace function cx_due(who uuid,scope text) returns table(kind text,quantity bigint)
 language sql stable as $$
- select t.kind,count(*) from cx_threads t join cx_people a on a.id=who and a.active and a.unit='surgery' and t.units=array['surgery']
+ select t.kind,count(*) from cx_threads t join cx_people a on a.id=who and a.active and a.unit='general' and t.units=array['general']
  where nk_work_scope(a,t) and (a.unit='company' or a.unit=any(t.units)) and (scope='all' or scope=any(t.units))
  and who=any(t.performers) and t.kind<>'chat' and t.status<>'Hoàn thành'
  and t.due<=(now() at time zone 'Asia/Ho_Chi_Minh')::date group by t.kind
 $$;
 create or replace function cx_badges(who uuid,scope text) returns table(kind text,unread bigint)
 language sql stable as $$
- select t.kind,count(*) from cx_threads t join cx_people a on a.id=who and a.active and a.unit='surgery' and t.units=array['surgery']
+ select t.kind,count(*) from cx_threads t join cx_people a on a.id=who and a.active and a.unit='general' and t.units=array['general']
  left join cx_reads r on r.person=who and r.thread=t.id
  join cx_messages m on m.thread=t.id and m.seq>coalesce(r.seq,0) and m.sender is distinct from who
  where nk_work_scope(a,t) and (a.unit='company' or a.unit=any(t.units)) and (scope='all' or scope=any(t.units))
@@ -121,16 +121,16 @@ $$;
 create or replace function nk_team_records(who uuid,sheets text[],fields text[],start_at int) returns table(id bigint,sheet text,department text,fields_data jsonb)
 language sql stable as $$
  select r.id,r.sheet_name,r.data->>'Bộ phận',coalesce((select jsonb_object_agg(k,v) from jsonb_each(r.data) as e(k,v) where k=any(fields)),'{}'::jsonb)
- from ksnk_legacy_rows r join cx_people a on a.id=who and a.active and a.unit='surgery' and a.work_view
- where r.sheet_name=any(sheets) and cx_source_unit(r.data)='surgery'
+ from ksnk_legacy_rows r join cx_people a on a.id=who and a.active and a.unit='general' and a.work_view
+ where r.sheet_name=any(sheets) and cx_source_unit(r.data)='general'
  and (a.legacy_operator or (a.team_lead and cx_key(coalesce(nullif(a.team_department,''),a.department))<>'' and cx_key(r.data->>'Bộ phận')=cx_key(coalesce(nullif(a.team_department,''),a.department))))
  order by r.id desc limit 50 offset greatest(start_at,0)
 $$;
 create or replace function nk_team_field(who uuid,row_id bigint,sheets text[],field_name text,previous text,new_value text) returns boolean language plpgsql as $$
 begin
  update ksnk_legacy_rows r set data=r.data||jsonb_build_object(field_name,new_value)
- from cx_people a where a.id=who and a.active and a.unit='surgery' and a.work_view and a.work_edit
- and r.id=row_id and r.sheet_name=any(sheets) and cx_source_unit(r.data)='surgery' and (r.data->>field_name) is not distinct from previous
+ from cx_people a where a.id=who and a.active and a.unit='general' and a.work_view and a.work_edit
+ and r.id=row_id and r.sheet_name=any(sheets) and cx_source_unit(r.data)='general' and (r.data->>field_name) is not distinct from previous
  and (a.legacy_operator or (a.team_lead and cx_key(coalesce(nullif(a.team_department,''),a.department))<>'' and cx_key(r.data->>'Bộ phận')=cx_key(coalesce(nullif(a.team_department,''),a.department))));
  return found;
 end $$;

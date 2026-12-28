@@ -1,5 +1,5 @@
 -- Script-parity migration for the Vercel application.
--- Run this once in Supabase SQL Editor for project qmhvdedsztmuplfmsrqz.
+-- Run this once in Supabase SQL Editor for project jcqmcobclgpzqfncslyy.
 -- It is additive: it never truncates, deletes, or rewrites legacy rows.
 
 create extension if not exists pgcrypto;
