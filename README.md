@@ -6,7 +6,7 @@ Bản nâng cấp từ 16e27394527dcb2f7d8bdb57397b16ad38d4521c. Giữ đường
 
 Chỉ dùng Supabase jcqmcobclgpzqfncslyy. Kiểm tra dự án, các bảng và kho tệp trước khi cài. Nếu cơ sở dữ liệu trống, chạy riêng supabase/BENH_VIEN_CAI_MOI.sql trong SQL Editor. Bộ cài chạy trong một giao dịch và dừng khi đã có cấu trúc nghiệp vụ. Nếu đã có dữ liệu, sao lưu và đối chiếu từng thay đổi trước khi nâng cấp, kiểm tra tài khoản có quyền toàn viện và các ủy quyền cũ trước khi cho nhân viên sử dụng.
 
-Trên Vercel dùng Node.js 24. Đặt SUPABASE_URL và NEXT_PUBLIC_SUPABASE_URL trỏ đến dự án đích. Dùng SUPABASE_SECRET_KEY của dự án đích trên máy chủ. SUPABASE_SERVICE_ROLE_KEY nếu còn được cấu hình sẽ được ưu tiên. NEXT_PUBLIC_SUPABASE_ANON_KEY chỉ nhận khóa công khai của cùng dự án. Không đưa khóa bí mật vào Git hoặc biến NEXT_PUBLIC.
+Trên Vercel dùng Node.js 24. Đặt SUPABASE_URL và NEXT_PUBLIC_SUPABASE_URL trỏ đến dự án đích. Dùng SUPABASE_SECRET_KEY của dự án đích trên máy chủ. SUPABASE_SERVICE_ROLE_KEY chỉ là khóa dự phòng khi không có khóa Secret hợp lệ. NEXT_PUBLIC_SUPABASE_ANON_KEY chỉ nhận khóa công khai của cùng dự án. Không đưa khóa bí mật vào Git hoặc biến NEXT_PUBLIC.
 
 Đặt BOOTSTRAP_ADMIN_CODE riêng tư, ngẫu nhiên, từ 12 đến 72 byte cho lần khởi tạo đầu tiên. Triển khai lại, kiểm tra /api/health và nhật ký kiểm tra bảng. Đăng nhập admin bằng mã khởi tạo, đổi mật khẩu, gỡ biến khởi tạo rồi triển khai lại.
 
