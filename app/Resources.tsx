@@ -152,7 +152,7 @@ export default function Resources({meeting,who}:{meeting:boolean;who:string}){
  <input type="search" placeholder="Tìm tên hoặc tổ…" value={q} onChange={e=>search(e.target.value)}/>
  <div className="hub-tools">{['',...new Set(others.map(p=>p.department).filter(Boolean))].map(team=>{
  const ids=others.filter(p=>!team||p.department===team).map(p=>p.id)
- return <button key={team} type="button" aria-pressed={ids.every(id=>guests.includes(id))} onClick={()=>group(ids)}>{team||'Toàn khoa'}</button>})}</div>
+ return <button key={team} type="button" aria-pressed={ids.every(id=>guests.includes(id))} onClick={()=>group(ids)}>{team||'Toàn viện'}</button>})}</div>
  <div className="roster">{selected.map(p=><label key={p.id}><input type="checkbox" checked={guests.includes(p.id)} onChange={()=>group([p.id])}/>{p.name} · {p.department}</label>)}</div></>)}
  {kind==='meeting'&&<label>Khách ngoài hệ thống · chỉ ghi danh<textarea name="external" maxLength={1800} placeholder="Họ tên, đơn vị, vai trò" defaultValue={draft.info?.external}/></label>}</section>}
  <label>Tài liệu đính kèm · tối đa 3 MB<input type="file" name="file" accept=".docx,.xlsx,.pptx,.pdf,.jpg,.jpeg,.png"/></label>

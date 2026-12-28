@@ -1476,7 +1476,7 @@ function QuotaSettings115(){
  <label>Chu kỳ<select value={form.cycle||'Tháng'} onChange={e=>setForm({...form,cycle:e.target.value})}>{['Ngày','Tuần','Tháng','Quý','Năm'].map(x=><option key={x}>{x}</option>)}</select></label>
  <label>Áp dụng từ<input type="date" value={form.since||''} onChange={e=>setForm({...form,since:e.target.value})}/></label>
  <label>Đến hết ngày<input type="date" min={form.since||undefined} value={form.until||''} onChange={e=>setForm({...form,until:e.target.value})}/></label>
- <label>Người giám sát<select value={form.quotaOwnerId||''} onChange={e=>setForm({...form,quotaOwnerId:e.target.value})}><option value="">Toàn tổ</option>{staff.map(x=><option key={x.id} value={x.id}>{x.name} · {x.id}</option>)}</select></label></>}</div>
+ <label>Người giám sát<select value={form.quotaOwnerId||''} onChange={e=>setForm({...form,quotaOwnerId:e.target.value})}><option value="">Khoa/phòng phụ trách</option>{staff.map(x=><option key={x.id} value={x.id}>{x.name} · {x.id}</option>)}</select></label></>}</div>
  {form.row_no&&<><p><b>{team} · {form.name} · {form.quota?form.quota+' phiếu / '+form.cycle:'Chưa thiết lập'}</b></p>
  <p>Nếu giao cho một người, chỉ tính phiếu ghi đúng tên người giám sát. Mỗi mẫu có một cấu hình hiện hành.</p>
  <button className="add-btn" type="button" onClick={save}>{busy?'Đang lưu…':'Lưu chỉ tiêu'}</button></>}

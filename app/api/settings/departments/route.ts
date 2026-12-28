@@ -30,7 +30,7 @@ function validName(value:unknown,label='Tên bộ phận'){
 async function readRows(sheet?:string){
  const client=db();const rows:LegacyRow[]=[];
  for(let from=0;;from+=PAGE_SIZE){
-  let query=client.from('nk_legacy_rows').select('sheet_name,row_no,legacy_id,data').order('row_no',{ascending:true}).range(from,from+PAGE_SIZE-1);
+  let query=client.from('nk_legacy_rows').select('sheet_name,row_no,legacy_id,data').order('sheet_name',{ascending:true}).order('row_no',{ascending:true}).range(from,from+PAGE_SIZE-1);
   if(sheet)query=query.eq('sheet_name',sheet);
   const {data,error}=await query;if(error)throw error;
   const page=(data||[]) as LegacyRow[];rows.push(...page);
@@ -102,7 +102,7 @@ export async function POST(req:Request){
  if(!user)return NextResponse.json({ok:false,error:'Chưa đăng nhập'},{status:401});
  if(!user.admin)return NextResponse.json({ok:false,error:'Thiếu quyền quản trị danh mục'},{status:403});
  try{
-  const body=(await req.json()) as AnyRecord;const action=text(body.action);const [catalogRows,allRows]=await Promise.all([readRows(SHEET),readRows()]);
+  const body=(await req.json()) as AnyRecord;const action=text(body.action);const [catalogRows,allRows]=await Promise.all([readRows(SHEET),readRows(action==='edit'||action==='delete'?undefined:'DM_NHANVIEN')]);
   const seeded=action==='add'||action==='edit'||action==='pause'||action==='delete'?await ensureCatalog(allRows,catalogRows):catalogRows;
   const existing=seeded.map(catalogRow);const now=new Date().toISOString();
   if(action==='registerReport'){
@@ -138,7 +138,7 @@ export async function POST(req:Request){
    if(existing.some(x=>same(x.name,newName)))throw new Error(`Bộ phận "${newName}" đã tồn tại.`);
    const row=existing.find(x=>activeStatus(x.status)&&same(x.name,oldName));if(!row)throw new Error(`Không tìm thấy bộ phận "${oldName}".`);
    const changed=await renameReferences(allRows,oldName,newName);
-   const source=catalogRows.find(x=>x.row_no===row.row_no)?.data||{};
+   const source=seeded.find(x=>x.row_no===row.row_no)?.data||{};
    await saveCatalog(row.row_no,{...source,'Mã bộ phận':row.legacy_id||`BP${String(row.row_no).padStart(3,'0')}`,'Tên mẫu báo cáo gốc':source['Tên mẫu báo cáo gốc']||source['Tên bộ phận trước']||oldName,'Tên bộ phận':newName,'Tên bộ phận trước':oldName,'Trạng thái':'Hoạt động','Cập nhật lúc':now});
    return NextResponse.json({ok:true,message:`Đã sửa tên bộ phận từ "${oldName}" thành "${newName}".`,updatedReferences:changed});
   }
@@ -153,7 +153,7 @@ export async function POST(req:Request){
   if(action==='delete'){
    const name=validName(body.name);const row=existing.find(x=>activeStatus(x.status)&&same(x.name,name));if(!row)throw new Error(`Không tìm thấy bộ phận "${name}".`);
    const used=references(allRows,name);if(used.length)return NextResponse.json({ok:false,error:`Không thể xóa "${name}" vì đang được tham chiếu ở ${used.length} bản ghi. Hãy chuyển nhân sự/công việc sang bộ phận khác trước.`},{status:409});
-   const source=catalogRows.find(x=>x.row_no===row.row_no)?.data||{};
+   const source=seeded.find(x=>x.row_no===row.row_no)?.data||{};
    await saveCatalog(row.row_no,{...source,'Mã bộ phận':row.legacy_id||`BP${String(row.row_no).padStart(3,'0')}`,'Tên bộ phận':name,'Trạng thái':'Đã xóa','Cập nhật lúc':now,'Xóa lúc':now});
    return NextResponse.json({ok:true,message:`Đã xóa bộ phận "${name}" khỏi danh sách lựa chọn.`});
   }
