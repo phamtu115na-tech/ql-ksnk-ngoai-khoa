@@ -7,7 +7,7 @@ import {defaultMenu,normalizeMenu,type MenuItem} from '../../lib/menu'
 export default function UtilityShell({section,admin,manager,name,children}:{section:Utility;admin:boolean;manager:boolean;name:string;children:ReactNode}){
  const [open,toggle]=useState(false)
  const [menu,setMenu]=useState<MenuItem[]>(defaultMenu)
- const [settings,brand]=useState({unitName:'Bệnh viện Ngoại khoa 115 Nghệ An',softwareName:'Quản lý công việc bệnh viện',logoUrl:''})
+ const [settings,brand]=useState({unitName:'Bệnh viện Ngoại khoa 115 Nghệ An',softwareName:'Khoa Kiểm soát nhiễm khuẩn',logoUrl:''})
  useEffect(()=>{
   const media=matchMedia(menuOverlay)
   const sync=()=>toggle(!media.matches)

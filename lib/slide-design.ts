@@ -4,7 +4,7 @@ import type {briefingMetrics} from './briefing-progress'
 export const themes={
  lagoon:{name:'Xanh ngọc',base:'103B50',accent:'087D7B',pop:'FFB55F',glow:'61D6C0',blue:'3977D8',mist:'EAF7F6',purple:'7653B7'},
  iris:{name:'Tím lam',base:'28224D',accent:'6547B9',pop:'FF9877',glow:'BCACFF',blue:'5B61D8',mist:'F2EFFC',purple:'A74385'},
- ocean:{name:'Xanh dương BV 115',base:'1558CB',accent:'1769E0',pop:'FFD066',glow:'90D4FF',blue:'2563EB',mist:'EFF5FF',purple:'6746AE'}
+ ocean:{name:'Xanh dương KSNK 115',base:'1558CB',accent:'1769E0',pop:'FFD066',glow:'90D4FF',blue:'2563EB',mist:'EFF5FF',purple:'6746AE'}
 } as const
 export type ThemeKey=keyof typeof themes
 type Deck=PptxGenJS
@@ -14,7 +14,7 @@ const styles=new WeakMap<Deck,typeof themes[ThemeKey]>()
 const ink='19334C',muted='506880'
 export function design(deck:Deck,key:ThemeKey){
  deck.layout='LAYOUT_WIDE'
- deck.author='Quản lý công việc bệnh viện · Bệnh viện Ngoại khoa 115 Nghệ An'
+ deck.author='Khoa Kiểm soát nhiễm khuẩn · Bệnh viện Ngoại khoa 115 Nghệ An'
  deck.theme={headFontFace:'Arial',bodyFontFace:'Arial'}
  styles.set(deck,themes[key]||themes.ocean)
 }
@@ -26,7 +26,7 @@ function label(slide:Slide,text:string,x:number,y:number,w:number,h:number,size:
 function block(deck:Deck,s:Slide,x:number,y:number,w:number,h:number,color:string,round=false){
  s.addShape(round?deck.ShapeType.ellipse:deck.ShapeType.rect,{x,y,w,h,fill:{color},line:{transparency:100}})
 }
-export function coverSlide(deck:Deck,scope:string,period:string,title='Báo cáo giao ban bệnh viện',slogan='',accent?:string,unit?:string){
+export function coverSlide(deck:Deck,scope:string,period:string,title='Báo cáo giao ban KSNK',slogan='',accent?:string,unit?:string){
  const p=palette(deck),s=deck.addSlide()
  s.background={color:p.base}
  // The coloured circles and cross form one emblem, separate from all text.
@@ -38,7 +38,7 @@ export function coverSlide(deck:Deck,scope:string,period:string,title='Báo cáo
  block(deck,s,11.78,1.84,.6,.6,p.pop,true)
  block(deck,s,.72,.7,.12,.29,accent&&/^[0-9a-f]{6}$/i.test(accent)?accent:p.glow)
  label(s,unit||'BỆNH VIỆN NGOẠI KHOA 115 NGHỆ AN',1,.67,7.1,.35,14,'FFFFFF',true)
- label(s,'QUẢN LÝ CÔNG VIỆC BỆNH VIỆN',.73,2.03,7.2,.33,14,p.glow,true)
+ label(s,'KHOA KIỂM SOÁT NHIỄM KHUẨN',.73,2.03,7.2,.33,14,p.glow,true)
  label(s,title,.69,2.56,7.25,1.52,40,'FFFFFF',true)
  label(s,scope,.73,4.24,7.16,.8,21,'FFFFFF')
  block(deck,s,.73,5.51,.8,.058,p.pop)
@@ -51,7 +51,7 @@ export function sectionSlide(deck:Deck,title:string,scope:string,period:string,p
  const tint=/vi phạm|cố|tồn tại|lỗi|cảnh báo/i.test(title)?'B43C51':/kế hoạch|kpi|ý kiến/i.test(title)?p.purple:p.accent
  s.background={color:'FFFFFF'}
  block(deck,s,0,0,13.333,.09,tint)
- label(s,'BV 115',.67,.36,1.58,.28,13,tint,true)
+ label(s,'KSNK 115',.67,.36,1.58,.28,13,tint,true)
  label(s,scope,2.28,.32,7.06,.35,12,muted)
  label(s,dateLabel(period),9.46,.32,3.21,.35,12,muted,false,'right')
  label(s,title,.65,.86,12.02,.92,25,p.base,true)

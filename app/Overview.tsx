@@ -65,7 +65,7 @@ function Panel({manager,onOpen,sample,alerts}:Props){
  const managed=access.data?.departments||[]
  const members=access.data?.members||[]
  const roleName=({chief:'TRƯỞNG KHOA',head_nurse:'ĐIỀU DƯỠNG TRƯỞNG',deputy:'PHÓ KHOA',team:'PHỤ TRÁCH TỔ',staff:'NHÂN VIÊN'} as Record<string,string>)[role]
- const scopeName=whole&&rights?.tasks?.view!=='team'?'Toàn viện':role==='deputy'?'Các tổ phụ trách':managed.length===1?managed[0]:'Tổ phụ trách'
+ const scopeName=whole&&rights?.tasks?.view!=='team'?'Toàn khoa':role==='deputy'?'Các tổ phụ trách':managed.length===1?managed[0]:'Tổ phụ trách'
  const all=sample||feed.rows.map(r=>r.item)
  const assigned=(x:Item,id:string)=>x.performers?.includes(id)||(!x.performers?.length&&x.owner_id===id)
  const own=all.filter(x=>assigned(x,who))
@@ -247,7 +247,7 @@ function Panel({manager,onOpen,sample,alerts}:Props){
  <Button variant="outline" size="icon" aria-label="Đổi chế độ sáng tối" onClick={()=>{localStorage.setItem('nk.mode',dark?'light':'dark');theme(!dark)}}>{dark?<Sun size={18}/>:<Moon size={18}/>}</Button></div>
 <div className="hub-tools">
  {team&&<select aria-label="Tổ chuyên môn" value={dept} onChange={e=>{unit(e.target.value);employee('');select('')}}><option value="">Tất cả tổ được xem</option>{units.map(k=><option key={k}>{k}</option>)}</select>}
- <select aria-label="Người thực hiện" value={person} onChange={e=>{employee(e.target.value);if(e.target.value===who)unit('');select('')}}><option value={who}>Cá nhân tôi</option>{team&&<option value="">{dept?'Khoa/phòng phụ trách':scopeName}</option>}{team&&roster.map(id=><option key={id} value={id}>{feed.names[id]||'Nhân viên'}</option>)}</select>
+ <select aria-label="Người thực hiện" value={person} onChange={e=>{employee(e.target.value);if(e.target.value===who)unit('');select('')}}><option value={who}>Cá nhân tôi</option>{team&&<option value="">{dept?'Toàn tổ':scopeName}</option>}{team&&roster.map(id=><option key={id} value={id}>{feed.names[id]||'Nhân viên'}</option>)}</select>
  {!sample&&<TodayOptions/>}
 </div>
 <div className="hub-line"><h3>Kỳ báo cáo</h3>

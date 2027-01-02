@@ -1,19 +1,11 @@
-# Quản lý công việc bệnh viện · Bệnh viện Ngoại khoa 115 Nghệ An
+# Quản lý công việc KSNK · Bệnh viện Ngoại khoa 115 Nghệ An
 
-Bản nâng cấp từ 16e27394527dcb2f7d8bdb57397b16ad38d4521c. Giữ đường dẫn /ngoai-khoa và mã nội bộ general để tương thích với các hàm SQL.
+Bản triển khai PKĐU từ phanmemks01-creator/ql-ksnk-ngoai-khoa tại ce945f7bfd531e3f41906c46d8c5f0eee59a0a6e (dpl_EjTj9TBQT63XA55QkpFKFo9xpT7k). Trang chính /ngoai-khoa. Mã nội bộ general được giữ để tương thích với các hàm SQL.
 
-## Kết nối
+Chỉ dùng Supabase jcqmcobclgpzqfncslyy. Kiểm tra hiện trạng trước khi cài. Với dự án trống, chạy lần lượt supabase/CAI_DAT.sql, supabase/preview_ngoai.sql và supabase/resource_workspace.sql. Không chạy lại bộ cài trên dữ liệu đang sử dụng.
 
-Chỉ dùng Supabase jcqmcobclgpzqfncslyy. Kiểm tra dự án, các bảng và kho tệp trước khi cài. Nếu cơ sở dữ liệu trống, chạy riêng supabase/BENH_VIEN_CAI_MOI.sql trong SQL Editor. Bộ cài chạy trong một giao dịch và dừng khi đã có cấu trúc nghiệp vụ. Nếu đã có dữ liệu, sao lưu và đối chiếu từng thay đổi trước khi nâng cấp, kiểm tra tài khoản có quyền toàn viện và các ủy quyền cũ trước khi cho nhân viên sử dụng.
+Trên Vercel dùng Node.js 24. Cấu hình SUPABASE_URL theo .env.example, SUPABASE_SECRET_KEY của dự án đích và BOOTSTRAP_ADMIN_CODE ngẫu nhiên riêng tư. Không đưa khóa vào Git hoặc biến NEXT_PUBLIC. Đăng nhập admin lần đầu bằng mã khởi tạo, đổi mật khẩu, gỡ biến khởi tạo và triển khai lại.
 
-Trên Vercel dùng Node.js 24. Đặt SUPABASE_URL và NEXT_PUBLIC_SUPABASE_URL trỏ đến dự án đích. Dùng SUPABASE_SECRET_KEY của dự án đích trên máy chủ. SUPABASE_SERVICE_ROLE_KEY chỉ là khóa dự phòng khi không có khóa Secret hợp lệ. NEXT_PUBLIC_SUPABASE_ANON_KEY chỉ nhận khóa công khai của cùng dự án. Không đưa khóa bí mật vào Git hoặc biến NEXT_PUBLIC.
+Kiểm thử bằng npm ci, npm test, npm run test:preview và npm run build.
 
-Đặt BOOTSTRAP_ADMIN_CODE riêng tư, ngẫu nhiên, từ 12 đến 72 byte cho lần khởi tạo đầu tiên. Triển khai lại, kiểm tra /api/health và nhật ký kiểm tra bảng. Đăng nhập admin bằng mã khởi tạo, đổi mật khẩu, gỡ biến khởi tạo rồi triển khai lại.
-
-## Danh mục khoa/phòng
-
-Quản trị viên vào Cài đặt → Danh mục khoa/phòng → Thêm khoa/phòng. Mỗi đơn vị có mã riêng. Có thể đổi tên, ngừng sử dụng, kích hoạt lại và cấu hình báo cáo theo đơn vị. Dùng Nhân sự để nhập hồ sơ trước khi liên kết tài khoản. Giám đốc có phạm vi toàn viện, Phó giám đốc theo các đơn vị được giao, quản lý khoa/phòng theo đơn vị trong hồ sơ. Kiểm tra phân quyền từng tài khoản trước khi sử dụng.
-
-## Kiểm thử
-
-Chạy npm ci, npm test, node tests/hospital.mjs, node tests/hospital-install.mjs và npm run build. Tạo lại SQL cài mới bằng node scripts/hospital-install.mjs khi thay đổi tập lệnh nguồn.
+Email: đường dẫn xác minh / công việc dùng tên miền https://congviec-bv115.vercel.app. Bật KSNK_AUTH_LINKS=enabled sau khi kiểm tra cấu hình Supabase Auth. RESEND_API_KEY và KSNK_MAIL_FROM phải thuộc cấu hình gửi thư được cấp quyền riêng của dự án đích; không copy bí mật từ dự án nguồn.

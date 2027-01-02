@@ -17,7 +17,7 @@ function saveBlob(blob:Blob,name:string){
 function calendar(r:Row){
  const field=(s:string)=>s.replace(/\\/g,'\\\\').replace(/[;,]/g,x=>'\\'+x).replace(/\r?\n|\r/g,'\\n')
  const stamp=(s:string)=>new Date(s).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z/,'Z')
- saveBlob(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BV 115//VI','BEGIN:VEVENT','UID:'+r.id+'@ksnk115','SEQUENCE:'+r.rev,'DTSTAMP:'+stamp(new Date().toISOString()),'DTSTART:'+stamp(r.starts),'DTEND:'+stamp(r.ends),'SUMMARY:'+field(r.title),'LOCATION:'+field(r.info.location||''),'DESCRIPTION:'+field(r.detail),...(r.info.alarm?['BEGIN:VALARM','TRIGGER:-PT'+r.info.alarm+'M','ACTION:DISPLAY','DESCRIPTION:Nhắc họp','END:VALARM']:[]),'END:VEVENT','END:VCALENDAR',''].join('\r\n')],{type:'text/calendar'}),'Lich-hop.ics')
+ saveBlob(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KSNK 115//VI','BEGIN:VEVENT','UID:'+r.id+'@ksnk115','SEQUENCE:'+r.rev,'DTSTAMP:'+stamp(new Date().toISOString()),'DTSTART:'+stamp(r.starts),'DTEND:'+stamp(r.ends),'SUMMARY:'+field(r.title),'LOCATION:'+field(r.info.location||''),'DESCRIPTION:'+field(r.detail),...(r.info.alarm?['BEGIN:VALARM','TRIGGER:-PT'+r.info.alarm+'M','ACTION:DISPLAY','DESCRIPTION:Nhắc họp','END:VALARM']:[]),'END:VEVENT','END:VCALENDAR',''].join('\r\n')],{type:'text/calendar'}),'Lich-hop.ics')
 }
 export default function Resources({meeting,who}:{meeting:boolean;who:string}){
  const [people,setPeople]=useState<Person[]>([]),[items,set]=useState<Row[]>([]),[error,warn]=useState(''),[busy,lock]=useState(false),[loading,wait]=useState(true)
@@ -152,7 +152,7 @@ export default function Resources({meeting,who}:{meeting:boolean;who:string}){
  <input type="search" placeholder="Tìm tên hoặc tổ…" value={q} onChange={e=>search(e.target.value)}/>
  <div className="hub-tools">{['',...new Set(others.map(p=>p.department).filter(Boolean))].map(team=>{
  const ids=others.filter(p=>!team||p.department===team).map(p=>p.id)
- return <button key={team} type="button" aria-pressed={ids.every(id=>guests.includes(id))} onClick={()=>group(ids)}>{team||'Toàn viện'}</button>})}</div>
+ return <button key={team} type="button" aria-pressed={ids.every(id=>guests.includes(id))} onClick={()=>group(ids)}>{team||'Toàn khoa'}</button>})}</div>
  <div className="roster">{selected.map(p=><label key={p.id}><input type="checkbox" checked={guests.includes(p.id)} onChange={()=>group([p.id])}/>{p.name} · {p.department}</label>)}</div></>)}
  {kind==='meeting'&&<label>Khách ngoài hệ thống · chỉ ghi danh<textarea name="external" maxLength={1800} placeholder="Họ tên, đơn vị, vai trò" defaultValue={draft.info?.external}/></label>}</section>}
  <label>Tài liệu đính kèm · tối đa 3 MB<input type="file" name="file" accept=".docx,.xlsx,.pptx,.pdf,.jpg,.jpeg,.png"/></label>

@@ -1,5 +1,5 @@
 begin;
--- Chỉ dùng cho dự án quản lý công việc bệnh viện đã kiểm tra trước khi cài mới.
+-- Chỉ dùng cho dự án Ngoại khoa đã kiểm tra trước khi cài mới.
 -- Nếu đã có đối tượng nghiệp vụ, dừng toàn bộ giao dịch để bảo toàn dữ liệu.
 do $$ begin
  if exists (
@@ -1745,7 +1745,7 @@ $function$;
 create or replace function public.nk_approval_position(p public.cx_people)
 returns text language sql stable set search_path=public as $$
  select case translate(regexp_replace(normalize(public.cx_key(coalesce(nullif(r.data->>'Chức vụ',''),r.data->>'Chức danh','')),NFD),U&'[\0300-\036f]','','g'),'đ','d')
- when 'giam doc' then 'Giám đốc' when 'pho giam doc' then 'Phó giám đốc' when 'truong phong' then 'Trưởng phòng' when 'pho phong' then 'Phó phòng' when 'truong khoa' then 'Trưởng khoa' when 'pho khoa' then 'Phó khoa'
+ when 'truong khoa' then 'Trưởng khoa' when 'pho khoa' then 'Phó khoa'
  when 'dieu duong truong' then 'Điều dưỡng trưởng' when 'dd truong' then 'Điều dưỡng trưởng'
  when 'to truong' then 'Tổ trưởng' when 'to truong bo phan' then 'Tổ trưởng'
  when 'nhan vien' then 'Nhân viên' when 'nv' then 'Nhân viên'
@@ -1762,7 +1762,7 @@ returns text language sql stable set search_path=public as $$
 $$;
 create or replace function public.nk_approval_rank(pos text)
 returns integer language sql immutable set search_path=public as $$
- select case pos when 'Giám đốc' then 6 when 'Phó giám đốc' then 5 when 'Trưởng phòng' then 4 when 'Phó phòng' then 3 when 'Trưởng khoa' then 3 when 'Phó khoa' then 2 when 'Điều dưỡng trưởng' then 2 when 'Tổ trưởng' then 1 when 'Nhân viên' then 0 else -1 end
+ select case pos when 'Trưởng khoa' then 3 when 'Phó khoa' then 2 when 'Điều dưỡng trưởng' then 2 when 'Tổ trưởng' then 1 when 'Nhân viên' then 0 else -1 end
 $$;
 create or replace function public.nk_approval_scope(p public.cx_people,k text)
 returns text language sql stable set search_path=public as $$
@@ -1904,7 +1904,7 @@ grant execute on function public.nk_approval_position(public.cx_people),public.n
 create or replace function public.nk_approval_position(p public.cx_people)
 returns text language sql stable set search_path=public as $$
  select case translate(regexp_replace(normalize(public.cx_key(coalesce(nullif(r.data->>'Chức vụ',''),r.data->>'Chức danh','')),NFD),U&'[\0300-\036f]','','g'),'đ','d')
- when 'giam doc' then 'Giám đốc' when 'pho giam doc' then 'Phó giám đốc' when 'truong phong' then 'Trưởng phòng' when 'pho phong' then 'Phó phòng' when 'truong khoa' then 'Trưởng khoa' when 'pho khoa' then 'Phó khoa'
+ when 'truong khoa' then 'Trưởng khoa' when 'pho khoa' then 'Phó khoa'
  when 'dieu duong truong' then 'Điều dưỡng trưởng' when 'dd truong' then 'Điều dưỡng trưởng'
  when 'to truong' then 'Tổ trưởng' when 'to truong bo phan' then 'Tổ trưởng'
  when 'nhan vien' then 'Nhân viên' when 'nv' then 'Nhân viên'
@@ -2619,8 +2619,8 @@ begin
   where s.source_id=new.id and s.copies=1 and p.active and not p.admin
   for update of p loop
   position_name:=public.nk_approval_position(employee);
-  expected_role:=case position_name when 'Giám đốc' then 'chief' when 'Phó giám đốc' then 'deputy'
-   when 'Trưởng khoa' then 'team' when 'Phó khoa' then 'team' when 'Trưởng phòng' then 'team' when 'Phó phòng' then 'team' when 'Điều dưỡng trưởng' then 'team' when 'Tổ trưởng' then 'team' else 'staff' end;
+  expected_role:=case position_name when 'Trưởng khoa' then 'chief' when 'Điều dưỡng trưởng' then 'head_nurse'
+   when 'Phó khoa' then 'deputy' when 'Tổ trưởng' then 'team' else 'staff' end;
   previous_role:=coalesce(employee.position_policy,case when employee.legacy_operator then 'chief'
    when employee.team_lead then 'team' else 'staff' end);
   if expected_role<>previous_role then
@@ -2688,7 +2688,7 @@ CREATE OR REPLACE FUNCTION public.nk_approval_rank(pos text)
  IMMUTABLE
  SET search_path TO 'public'
 AS $function$
- select case pos when 'Giám đốc' then 6 when 'Phó giám đốc' then 5 when 'Trưởng phòng' then 4 when 'Phó phòng' then 3 when 'Trưởng khoa' then 4 when 'Phó khoa' then 3 when 'Điều dưỡng trưởng' then 2 when 'Tổ trưởng' then 1 when 'Nhân viên' then 0 else -1 end
+ select case pos when 'Trưởng khoa' then 4 when 'Phó khoa' then 3 when 'Điều dưỡng trưởng' then 2 when 'Tổ trưởng' then 1 when 'Nhân viên' then 0 else -1 end
 $function$;
 
 

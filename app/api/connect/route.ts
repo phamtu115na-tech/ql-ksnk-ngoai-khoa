@@ -1,3 +1,4 @@
+import {notifyNewWork} from '../../../lib/work-mail'
 import {measured} from '../../../lib/cpu-budget'
 import {effectiveTaskCompleted} from '../../../lib/task-evaluation';
 import {managedDepartments,managesDepartment} from '../../../lib/feature-permissions';
@@ -115,7 +116,6 @@ async function dispatch(req:Request){
  patch.work_role_reviewed=true;patch.legacy_operator=['chief','head_nurse'].includes(b.role);patch.team_lead=['deputy','team'].includes(b.role);patch.work_view=b.view;patch.work_edit=b.edit;
  if(!patch.team_lead){patch.team_department=null;patch.managed_departments=[];}
  if(patch.team_lead){
- if(b.role==='team'&&linked)must(linked.department&&(!b.department||b.department===linked.department),'Khoa/phòng phải khớp hồ sơ nhân sự.',409);
  const requested=b.role==='deputy'&&Array.isArray(b.departments)?b.departments:[b.department||linked?.department||''];
  must(requested.length>=1&&(b.role==='deputy'||requested.length===1)&&requested.every((d:unknown)=>typeof d==='string'&&d.trim().length>0&&d.length<=150),'Hãy chọn ít nhất một bộ phận hợp lệ; Tổ trưởng chỉ được chọn một bộ phận.');
  const deps=requested.map((d:string)=>d.trim());must(new Set(deps.map((d:string)=>d.normalize('NFC').toLocaleLowerCase('vi'))).size===deps.length,'Không chọn bộ phận trùng lặp.');
@@ -247,7 +247,7 @@ async function dispatch(req:Request){
  if(kind!=='chat'&&(await featureScope(a,kind==='task'?'tasks':'reminders','create'))==='team'){must(managedDepartments(a).length&&selected.every(p=>managesDepartment(a,p.department)),'Chỉ được giao việc cho nhân viên trong bộ phận phụ trách.',403);}
  const u=[...new Set([a.unit,...selected.map(x=>x.unit)])],label=kind==='chat'&&p.length===1?'Trao đổi riêng':str(b.title,180);
  must(label);const d=b.due||null;must(!d||/^\d{4}-\d{2}-\d{2}$/.test(d));
- const id=await rpc('cx_create',{t:b.id,k:kind,label,who:a.id,p,o,u,d,details:str(b.note||'',6000),pk:kind==='chat'&&p.length===1?[a.id,p[0]].sort().join(':'):null,attachments:await attachments()});return {id};
+ const id=await rpc('cx_create',{t:b.id,k:kind,label,who:a.id,p,o,u,d,details:str(b.note||'',6000),pk:kind==='chat'&&p.length===1?[a.id,p[0]].sort().join(':'):null,attachments:await attachments()});if(kind!=='chat')notifyNewWork(String(id));return {id};
  }
  must(uuid(b.id));const t=checked(await client.from('cx_threads').select('*').eq('id',b.id).maybeSingle()) as Thread;
  const access=t&&await rpc('nk_check_work',{who:a.id,work_id:t.id});

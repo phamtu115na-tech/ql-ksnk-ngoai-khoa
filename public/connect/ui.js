@@ -11,7 +11,7 @@ function notifyParent(type,thread){
 }
 const names={all:'Tổng quan',task:'Việc được giao',reminder:'Nhắc việc',chat:'Trao đổi',admin:'Quản trị nhân viên'};
 const statuses=['Mới','Đã nhận','Đang thực hiện','Hoàn thành'];
-const hrRole=position=>{const p=String(position||'').toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').trim();return p==='giam doc'?'chief':p==='pho giam doc'?'deputy':['truong khoa','pho khoa','truong phong','pho phong','dieu duong truong','dd truong','to truong'].includes(p)?'team':p?'staff':''};
+const hrRole=position=>{const p=String(position||'').toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').trim();return p==='truong khoa'?'chief':p==='pho khoa'?'deputy':['dieu duong truong','dd truong'].includes(p)?'head_nurse':p==='to truong'?'team':p?'staff':''};
 const state={me:null,people:[],tab:'all',scope:'all',offset:0,rows:[],badges:{},screen:0,dialog:0,thread:null,seq:0,loading:false};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const accountLabel=p=>p?.admin&&!p.staff_code?p.username:p?.name;
@@ -32,7 +32,7 @@ $('#modal').addEventListener('cancel',()=>{state.thread=null;state.dialog++});
 function login(){
  if(window.parent!==window){window.top.location.replace('/');return;}
  document.querySelector('nk-work-alerts')?.remove();
- close();$('#dock').hidden=true;$('#identity').textContent='Điều hành bệnh viện';
+ close();$('#dock').hidden=true;$('#identity').textContent='Điều hành KSNK';
  $('#app').innerHTML=`
   <section class="signin">
    <div class="signin-art">
@@ -40,9 +40,9 @@ function login(){
      <svg width="42" height="46" viewBox="0 0 32 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
       <path d="M16 2C11 6 6 7 3 7v10c0 8 6 13 13 17 7-4 13-9 13-17V7c-4 0-9-1-13-5zM11 17h10m-5-5v10"/>
      </svg>
-     <span>BỆNH VIỆN <b>115</b></span>
+     <span>KSNK <b>115</b></span>
     </div>
-    <div class="signin-title"><small>BỆNH VIỆN NGOẠI KHOA 115 NGHỆ AN</small><h2>Quản lý<br>công việc</h2></div>
+    <div class="signin-title"><small>BỆNH VIỆN NGOẠI KHOA 115 NGHỆ AN</small><h2>Kiểm soát<br>nhiễm khuẩn</h2></div>
     <svg class="pulse" viewBox="0 0 600 235" fill="none" aria-hidden="true">
      <defs><linearGradient id="wave"><stop stop-color="#6EE7DC" stop-opacity=".15"/><stop offset=".6" stop-color="#A9FFF0"/><stop offset="1" stop-color="#89ede0" stop-opacity=".2"/></linearGradient></defs>
      <path d="M-20 153H121Q134 153 141 145L165 113L191 180L221 36L255 205L284 116L305 153H440Q452 153 459 146L477 125L492 170L507 88L527 188L549 139L561 153H620" stroke="url(#wave)" stroke-width="3.2" stroke-linejoin="round"/>
@@ -205,17 +205,17 @@ async function account(x,staff){
  if(!staff&&x?.staff_code){try{const catalog=await api('directory');state.staffDirectory=catalog;staff=catalog.staff?.find(entry=>entry.code===x.staff_code&&entry.unit===x.unit);}catch(e){notice('Không tải được hồ sơ nhân sự: '+e.message);}}
  const position=staff?.position||'',employment=staff?.employmentStatus||'';
  const suggested=hrRole(position);
- const roleNames={chief:'Giám đốc',deputy:'Phó giám đốc',head_nurse:'Quản lý toàn viện (cũ)',team:'Quản lý khoa/phòng',staff:'Nhân viên'};
+ const roleNames={chief:'Trưởng khoa',deputy:'Phó khoa',head_nurse:'Điều dưỡng trưởng',team:'Tổ trưởng',staff:'Nhân viên'};
  if(!staff){await directory();notice('Chọn hồ sơ nhân sự để liên kết tài khoản.');return;}
  const allowed=new Set(suggested?[suggested]:[]);
  const roleChoices=Object.fromEntries(Object.entries(roleNames).filter(([key])=>allowed.has(key)));
- modal(x?'Cập nhật nhân viên':'Cấp tài khoản','<form id="edit"><label>Họ tên<input name="name" required value="'+esc(staff?.name||x?.name)+'"></label><label>Tên đăng nhập<input name="username" pattern="[a-z0-9._\\-]{3,50}" required value="'+esc(x?.pending_login?'':x?.username)+'"></label><label>Đơn vị<select name="unit">'+options(units,staff?.unit||x?.unit||'general')+'</select></label><label>Chức vụ trong Nhân sự<input readonly value="'+esc(position||'Chưa liên kết hồ sơ')+'"></label><label>Trạng thái nhân sự<input readonly value="'+esc(employment||'Chưa đối chiếu')+'"></label><label>Mã NV<input readonly value="'+esc(staff?.code||x?.staff_code||'Chưa liên kết')+'"></label><label>Mã mới '+(x&&!x.pending_login?'(để trống để giữ mã)':'')+'<input type="password" name="code" minlength="12" '+(x&&!x.pending_login?'':'required')+'></label><label>Trạng thái<select name="active">'+options({on:'Đang hoạt động',off:'Khóa tài khoản'},x?.active===false&&!x.pending_login?'off':'on')+'</select></label><label>Phân quyền nghiệp vụ<select name="role">'+options(roleChoices,suggested||'')+'</select></label><div class="actions"><button type="button" id="applyHrRole">Đồng bộ vai trò theo Chức vụ</button><small id="hrRoleNote"></small></div><label id="teamDept">Bộ phận phụ trách<select name="department"><option value="">Chọn bộ phận</option>'+options(Object.fromEntries([...new Set([staff?.department,...state.people.map(p=>p.department)].filter(Boolean))].map(d=>[d,d])),staff?.department||x?.team_department||x?.department)+'</select></label><fieldset><legend>Quyền xem và cập nhật công việc của nhân viên</legend><label><input type="checkbox" name="view" '+(x?.work_view===false?'':'checked')+'> Được xem</label><label><input type="checkbox" name="editWork" '+(x?.work_edit===false?'':'checked')+'> Được sửa</label></fieldset><button class="primary">Lưu tài khoản</button></form>');
+ modal(x?'Cập nhật nhân viên':'Cấp tài khoản','<form id="edit"><label>Họ tên<input name="name" required value="'+esc(staff?.name||x?.name)+'"></label><label>Tên đăng nhập<input name="username" pattern="[a-z0-9._\\-]{3,50}" required value="'+esc(x?.pending_login?'':x?.username)+'"></label><label>Đơn vị<select name="unit">'+options(units,staff?.unit||x?.unit||'general')+'</select></label><label>Chức vụ trong Nhân sự<input readonly value="'+esc(position||'Chưa liên kết hồ sơ')+'"></label><label>Trạng thái nhân sự<input readonly value="'+esc(employment||'Chưa đối chiếu')+'"></label><label>Mã NV<input readonly value="'+esc(staff?.code||x?.staff_code||'Chưa liên kết')+'"></label><label>Mã mới '+(x&&!x.pending_login?'(để trống để giữ mã)':'')+'<input type="password" name="code" minlength="12" '+(x&&!x.pending_login?'':'required')+'></label><label>Trạng thái<select name="active">'+options({on:'Đang hoạt động',off:'Khóa tài khoản'},x?.active===false&&!x.pending_login?'off':'on')+'</select></label><label>Phân quyền nghiệp vụ<select name="role">'+options(roleChoices,suggested||'')+'</select></label><div class="actions"><button type="button" id="applyHrRole">Đồng bộ vai trò theo Chức vụ</button><small id="hrRoleNote"></small></div><label id="teamDept">Bộ phận phụ trách<select name="department"><option value="">Chọn bộ phận</option>'+options(Object.fromEntries([...new Set(state.people.map(p=>p.department).filter(Boolean))].map(d=>[d,d])),x?.team_department||x?.department||staff?.department)+'</select></label><fieldset><legend>Quyền xem và cập nhật công việc của nhân viên</legend><label><input type="checkbox" name="view" '+(x?.work_view===false?'':'checked')+'> Được xem</label><label><input type="checkbox" name="editWork" '+(x?.work_edit===false?'':'checked')+'> Được sửa</label></fieldset><button class="primary">Lưu tài khoản</button></form>');
  const roles=$('#edit').elements;
 
  const multi=document.createElement('fieldset');multi.id='managedDept';const legend=document.createElement('legend');legend.textContent='Các bộ phận phụ trách';multi.append(legend);
  const hint=document.createElement('small');hint.textContent='Tích chọn một hoặc nhiều bộ phận theo phân công quản lý.';multi.append(hint);
  const choices=[...new Set([...state.people.map(p=>p.department),...(x?.managed_departments||[]),x?.team_department,staff?.department].filter(Boolean))];
- const initial=x?.managed_departments?.length?x.managed_departments:[staff?.department||x?.team_department||x?.department];
+ const initial=x?.managed_departments?.length?x.managed_departments:[x?.team_department||x?.department||staff?.department];
  const count=document.createElement('small');count.style.display='block';
  const checks=choices.map(d=>{const label=document.createElement('label'),cb=document.createElement('input');label.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 4px;';cb.style.cssText='width:auto;flex:0 0 auto;margin:0;';cb.type='checkbox';cb.name='managedDepartment';cb.value=d;cb.checked=initial.includes(d);label.append(cb,document.createTextNode(d));multi.append(label);return cb;});
  function refreshCount(){count.textContent='Đã chọn '+checks.filter(c=>c.checked).length+' / '+checks.length+' bộ phận';}
@@ -224,7 +224,7 @@ async function account(x,staff){
  roles.role.addEventListener('change',()=>{
   cb.checked=roles.role.value==='chief'||roles.role.value==='deputy'||(roles.role.value==='team'&&x?.team_lead&&x?.position_policy!=='deputy'&&!!x?.can_approve_work);
  });
- label.append(cb,' Được duyệt khi được chỉ định · Giám đốc toàn viện, quản lý theo khoa/phòng được phân công');roles.role.closest('label').after(label);}
+ label.append(cb,' Được duyệt khi được chỉ định · Trưởng khoa toàn khoa, Phó khoa trong các bộ phận phụ trách');roles.role.closest('label').after(label);}
  const tip=$('#hrRoleNote'),syncButton=$('#applyHrRole');
  if(tip)tip.textContent=employment==='Đã nghỉ việc'?'Đã nghỉ việc: tài khoản cần khóa; hồ sơ và lịch sử được giữ.':suggested?'Chức vụ gợi ý vai trò '+roleNames[suggested]+'. Chỉ cấp khi quản trị viên xác nhận.':'Hãy chuẩn hóa Chức vụ trong Nhân sự.';
  if(syncButton){syncButton.disabled=!suggested||employment==='Đã nghỉ việc';syncButton.onclick=()=>{roles.role.value=suggested;roles.view.checked=true;roles.editWork.checked=true;if(suggested==='team')roles.department.value=staff?.department||'';roles.role.dispatchEvent(new Event('change'));};}
